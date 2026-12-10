@@ -1,13 +1,17 @@
-package com.mailweb.perpustakaanmini.ui.theme
+package com.mailweb.perpustakaanmini.ui
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -15,7 +19,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.mailweb.perpustakaanmini.model.Book
 
@@ -25,9 +31,15 @@ fun BookListScreen(
     onBookClick : (String) -> Unit
 ) {
     var keyword by rememberSaveable { mutableStateOf("") }
-    val filteredBooks = books.filter {
-        it.title.contains(keyword, ignoreCase = true) ||
-                it.author.contains(keyword, ignoreCase = true)
+
+    var pilihKategori by rememberSaveable { mutableStateOf("Semua") }
+    val kategori = listOf("Semua") + books.map { it.category }.distinct()
+
+    val filteredBooks = books.filter {book ->
+        val kataKunci = book.title.contains(keyword, ignoreCase = true) ||
+                book.author.contains(keyword, ignoreCase = true)
+        val kategoriBuku = pilihKategori == "Semua" || book.category == pilihKategori
+        kataKunci && kategoriBuku
     }
     Column(
         Modifier
@@ -41,10 +53,30 @@ fun BookListScreen(
             label = { Text("Cari Judul atau Penulis") },
             modifier = Modifier.fillMaxWidth()
         )
-        Text("${filteredBooks.size} buku ditemukan")
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(kategori) { kat ->
+                Button(
+                    onClick = { pilihKategori = kat }
+                ) {
+                    Text(kat)
+                }
+            }
+        }
+
         if (filteredBooks.isEmpty()) {
-            Text("Buku tidak ditemukan")
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f),
+                contentAlignment = Alignment.Center
+            ) {
+                    Text(
+                        text = "Buku Tidak Ditemukan",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+            }
         } else {
+            Text("${filteredBooks.size} buku ditemukan")
             LazyColumn(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(items = filteredBooks, key = { it.id }) { book ->
                     BookRow(book = book, onClick = { onBookClick(book.id) })
@@ -60,7 +92,9 @@ private fun BookRow(book: Book, onClick: () -> Unit) {
         Column(Modifier.padding(12.dp)){
             Text(book.title)
             Text(book.author)
-            Text("${book.category} | Stock: ${book.stock}")
+
+            val statusStok = if (book.stock > 0) "Stock: ${book.stock}" else "Belum tersedia"
+            Text("${book.category} | $statusStok")
         }
     }
 }

@@ -20,9 +20,9 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.mailweb.perpustakaanmini.data.sampleBooks
+import com.mailweb.perpustakaanmini.ui.BookListScreen
 import com.mailweb.perpustakaanmini.ui.ReviewComposeScreen
 import com.mailweb.perpustakaanmini.ui.StateDemoScreen
-import com.mailweb.perpustakaanmini.ui.theme.BookListScreen
 import com.mailweb.perpustakaanmini.ui.theme.PerpustakaanminiTheme
 
 class MainActivity : ComponentActivity() {
@@ -31,7 +31,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             MaterialTheme {
-                //StateDemoScreen()
+
                 BookListScreen(books = sampleBooks, onBookClick = {})
             }
         }
@@ -42,7 +42,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PreviewApp() {
     MaterialTheme {
-        //StateDemoScreen()
+
         BookListScreen(books = sampleBooks, onBookClick = {})
     }
 }
